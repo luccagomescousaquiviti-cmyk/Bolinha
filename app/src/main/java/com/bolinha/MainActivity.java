@@ -2,6 +2,7 @@ package com.bolinha;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
@@ -28,7 +29,7 @@ public class MainActivity extends Activity {
         box.setPadding(60, 60, 60, 60);
 
         TextView title = new TextView(this);
-        title.setText("Bolinha\n\nCole sua chave do Gemini:");
+        title.setText("Bolinha\n\nCole sua chave da API da OpenAI:");
         title.setTextSize(20);
         title.setGravity(Gravity.CENTER);
         box.addView(title);
@@ -49,6 +50,12 @@ public class MainActivity extends Activity {
                         Uri.parse("package:" + getPackageName())));
                 return;
             }
+            if (checkSelfPermission("android.permission.RECORD_AUDIO") != PackageManager.PERMISSION_GRANTED) {
+                Toast.makeText(this, "Permita o microfone e toque de novo", Toast.LENGTH_LONG).show();
+                requestPermissions(new String[]{"android.permission.RECORD_AUDIO"}, 2);
+                return;
+            }
+            stopService(new Intent(this, OverlayService.class));
             startForegroundService(new Intent(this, OverlayService.class));
             moveTaskToBack(true);
         });

@@ -6,17 +6,19 @@ import android.graphics.Paint;
 import android.os.SystemClock;
 import android.view.View;
 
-/** O personagem: círculo laranja com olhões brancos, todo desenhado por código. */
+/** O personagem: círculo preto com olhões brancos, todo desenhado por código. */
 public class BallView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private long jumpStart = -1000;
-    private boolean thinking;
+    private boolean thinking, listening;
 
     public BallView(Context c) { super(c); }
 
     public void jump() { jumpStart = SystemClock.uptimeMillis(); invalidate(); }
 
     public void setThinking(boolean t) { thinking = t; invalidate(); }
+
+    public void setListening(boolean l) { listening = l; invalidate(); }
 
     @Override protected void onDraw(Canvas c) {
         long now = SystemClock.uptimeMillis();
@@ -30,7 +32,14 @@ public class BallView extends View {
 
         paint.setColor(0x33000000);
         c.drawOval(cx - r * 0.7f, h * 0.93f, cx + r * 0.7f, h * 0.98f, paint);
-        paint.setColor(0xFFFF8A1E);
+        if (listening) {
+            float pulse = r * (1.12f + 0.08f * (float) Math.sin(now / 120.0));
+            paint.setColor(0x6646C8FF);
+            c.drawCircle(cx, cy, pulse, paint);
+        }
+        paint.setColor(0xFF777777);
+        c.drawCircle(cx, cy, r * 1.05f, paint);
+        paint.setColor(0xFF0B0B0B);
         c.drawOval(cx - r * (1 + breath), cy - r * (1 - breath),
                 cx + r * (1 + breath), cy + r * (1 - breath), paint);
 
@@ -51,7 +60,7 @@ public class BallView extends View {
             c.drawOval(ex - eye, ey - eye * 1.15f * open, ex + eye, ey + eye * 1.15f * open, paint);
             if (open < 1) continue;
             float px = ex + lookX * eye * 0.35f, py = ey + lookY * eye * 0.35f;
-            paint.setColor(0xFF2B1B12);
+            paint.setColor(0xFF0B0B0B);
             c.drawCircle(px, py, eye * 0.48f, paint);
             paint.setColor(0xFFFFFFFF);
             c.drawCircle(px + eye * 0.16f, py - eye * 0.18f, eye * 0.15f, paint);
